@@ -39,7 +39,7 @@ No build step and no dependencies.
 
 ```
 python3 -m http.server 8080   # then open http://localhost:8080
-node --test test/             # unit tests for the scheduler, stats, and fuzzy matching
+node --test test/*.test.js             # unit tests for the scheduler, stats, and fuzzy matching
 python3 tools/make_icons.py   # regenerate icons
 ```
 
