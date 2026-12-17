@@ -1,9 +1,9 @@
 import { h, append, clear, toast, navigate, rerender, starControl, tagInput } from '../ui.js';
 import { store, uid } from '../db.js';
 import { loadAll } from '../data.js';
-import { resizeImage, photoUrl, forgetPhoto } from '../images.js';
+import { resizeImage, photoUrl, forgetPhoto, takePendingPhoto } from '../images.js';
 
-export async function render(el, { id, isCurrent }) {
+export async function render(el, { id, query, isCurrent }) {
   const { people, tagNames } = await loadAll();
   if (!isCurrent()) return;
   const existing = id ? people.find((p) => p.id === id) : null;
@@ -22,6 +22,18 @@ export async function render(el, { id, isCurrent }) {
   const photos = await Promise.all(person.photoIds.map(async (pid) => ({ id: pid, url: await photoUrl(pid) })));
   const removed = [];
   let dirty = false;
+
+  // Arriving from "Add from photo" with a photo that had no detectable faces.
+  const handedOver = !existing && query && query.get('from') === 'photo' ? takePendingPhoto() : null;
+  if (handedOver) {
+    try {
+      const blob = await resizeImage(handedOver);
+      photos.push({ id: uid(), blob, url: URL.createObjectURL(blob) });
+      dirty = true;
+    } catch {
+      toast("Couldn't read that photo");
+    }
+  }
 
   const photoStrip = h('div', { class: 'photo-strip' });
   const fileInput = h('input', {

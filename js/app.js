@@ -4,6 +4,7 @@ import { requestPersistence } from './db.js';
 import * as home from './views/home.js';
 import * as people from './views/people.js';
 import * as edit from './views/edit.js';
+import * as photo from './views/photo.js';
 import * as play from './views/play.js';
 import * as stats from './views/stats.js';
 import * as settings from './views/settings.js';
@@ -12,6 +13,7 @@ const routes = [
   [/^$/, home, 'home'],
   [/^people$/, people, 'people'],
   [/^people\/new$/, edit, 'people', () => ({ id: null })],
+  [/^people\/photo$/, photo, 'people'],
   [/^people\/([^/]+)$/, edit, 'people', (m) => ({ id: decodeURIComponent(m[1]) })],
   [/^play\/([a-z]+)$/, play, 'home', (m) => ({ mode: m[1] })],
   [/^stats$/, stats, 'stats'],

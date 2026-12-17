@@ -9,6 +9,12 @@ A mobile-first flashcard app for face blindness. You add people with photos, the
 - **Multiple choice**: pick the right name from four. It grades automatically, and a correct answer slower than 8s counts as shaky. Wrong picks are recorded as mix-ups.
 - **Look-alikes**: shows the pairs you mix up most side by side, then quizzes you on just those two.
 
+## Add from photo
+
+People → Add from photo takes one group photo or a screenshot (for example, from Facebook or Instagram). The app finds every face, shows each one as a head-and-shoulders crop, and you type a name under the ones you want. If the name matches someone you already have, you can add the photo to them instead of creating a new person. Skip any face you don't need. If no faces are found, the photo goes to the regular add form uncropped.
+
+Face detection runs on the device with [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) 0.10.20 and the BlazeFace short-range model, both Apache 2.0. The files are vendored in `vendor/mediapipe/` (about 10 MB, mostly the WASM runtime), load only when you open Add from photo, and are cached for offline use. The photo never leaves the device. BlazeFace is built for close-ups, so `js/detect.js` also runs it over overlapping tiles to find small faces in group shots. The tiling, merging, and crop math live in `js/facebox.js`.
+
 ## How cards get picked
 
 Each person has two cards: face→name and name→face. Every card gets a weight, and the next card is drawn at random in proportion to that weight:
@@ -39,7 +45,7 @@ No build step and no dependencies.
 
 ```
 python3 -m http.server 8080   # then open http://localhost:8080
-node --test test/*.test.js             # unit tests for the scheduler, stats, and fuzzy matching
+node --test test/*.test.js    # unit tests for the scheduler, stats, fuzzy matching, and face crops
 python3 tools/make_icons.py   # regenerate icons
 ```
 

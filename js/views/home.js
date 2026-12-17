@@ -18,6 +18,7 @@ export async function render(el) {
         h('h1', {}, 'Learn the faces that matter'),
         h('p', {}, 'Add people with a photo or two. Everything stays on this device.'),
         h('a', { class: 'btn primary big', href: '#/people/new' }, '+ Add your first person'),
+        h('a', { class: 'btn big', href: '#/people/photo', style: { marginTop: '10px' } }, 'Add from a group photo'),
       ),
     );
     return;

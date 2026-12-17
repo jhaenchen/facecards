@@ -48,7 +48,7 @@ export async function render(el, { isCurrent }) {
   }
 
   append(el, 
-    h('div', { class: 'toolbar' }, search),
+    h('div', { class: 'toolbar' }, search, h('a', { class: 'btn', href: '#/people/photo' }, 'Add from photo')),
     tagNames.length ? tagFilter(tagNames, selected, draw) : null,
     grid,
     h('a', { class: 'fab', href: '#/people/new', 'aria-label': 'Add person' }, '+'),
