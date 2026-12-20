@@ -363,11 +363,12 @@ async function showChoice(session, card) {
     dunno.hidden = true;
     await record(session, card, g, { photoId, ms, chosenId: choice && !correct ? choice.id : undefined });
     if (g === 2) {
-      feedback.replaceChildren(h('p', { class: 'ok' }, '✓ ', person.name));
+      clear(feedback, h('p', { class: 'ok' }, '✓ ', person.name));
       later(session, () => next(session), 900);
       return;
     }
-    feedback.replaceChildren(
+    clear(
+      feedback,
       h('p', { class: correct ? 'ok' : 'bad' }, correct ? `✓ Right, but slow (${(ms / 1000).toFixed(1)}s)` : `This is ${person.name}`),
       ...details(person),
     );
@@ -473,7 +474,7 @@ async function quizPair(session, round) {
       else if (options[i].id === choice.id) b.classList.add('wrong');
     });
     await record(session, card, correct ? (ms > SLOW_MS ? 1 : 2) : 0, { photoId, ms, chosenId: correct ? undefined : choice.id });
-    feedback.replaceChildren(h('p', { class: correct ? 'ok' : 'bad' }, correct ? '✓' : `No, this is ${target.name}`), correct ? null : details(target));
+    clear(feedback, h('p', { class: correct ? 'ok' : 'bad' }, correct ? '✓' : `No, this is ${target.name}`), correct ? null : details(target));
     later(session, () => quizPair(session, round + 1), correct ? 700 : 2200);
   }
   session.onKey = (e) => ['1', '2'].includes(e.key) && answer(options[Number(e.key) - 1]);

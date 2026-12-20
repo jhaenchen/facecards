@@ -30,3 +30,8 @@ test('near-duplicate detection', () => {
   assert.equal(nearDuplicate('work', tags), null);
   assert.equal(nearDuplicate('neighbors', tags), null);
 });
+
+test('the start of a later word scores as a word-start match', () => {
+  assert.equal(score('indiana', "emma's indiana family"), 2);
+  assert.equal(score('ana', "emma's indiana family"), 3);
+});

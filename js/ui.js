@@ -1,6 +1,6 @@
 // Tiny DOM helpers and shared widgets.
 
-import { suggest, normalizeTag, nearDuplicate } from './fuzzy.js';
+import { suggest, score, normalizeTag, nearDuplicate } from './fuzzy.js';
 
 // h('div', {class: 'x', onclick: fn}, child, 'text', [moreChildren])
 export function h(tag, attrs = {}, ...children) {
@@ -105,6 +105,11 @@ export function tagInput(initial, getAllTags, onChange) {
   const wrap = h('div', { class: 'tag-input' }, chips, input, menu);
 
   const emit = () => onChange([...tags]);
+  // iOS blurs the input and hides the menu before a tap's click arrives, so act on pointerdown.
+  const pick = (e, t) => {
+    e.preventDefault();
+    add(t);
+  };
   const add = (t) => {
     t = normalizeTag(t);
     if (t && !tags.includes(t)) tags.push(t);
@@ -140,13 +145,13 @@ export function tagInput(initial, getAllTags, onChange) {
     const matches = q.trim() ? suggest(q, known) : [];
     const typed = normalizeTag(q);
     const items = matches.map((t) =>
-      h('button', { type: 'button', class: 'suggest-item', onmousedown: (e) => e.preventDefault(), onclick: () => add(t) }, t),
+      h('button', { type: 'button', class: 'suggest-item', onpointerdown: (e) => pick(e, t), onclick: () => add(t) }, t),
     );
     if (typed && !getAllTags().includes(typed) && !tags.includes(typed)) {
       items.push(
         h(
           'button',
-          { type: 'button', class: 'suggest-item new', onmousedown: (e) => e.preventDefault(), onclick: () => add(typed) },
+          { type: 'button', class: 'suggest-item new', onpointerdown: (e) => pick(e, typed), onclick: () => add(typed) },
           `+ New group "${typed}"`,
         ),
       );
@@ -170,9 +175,10 @@ export function tagInput(initial, getAllTags, onChange) {
       toast(`Used existing group "${dup}"`);
       return add(dup);
     }
-    // A prefix of an existing tag completes to it ("wed" -> "wedding guests").
+    // The start of an existing tag or of one of its words completes to it ("wed" -> "wedding guests",
+    // "indiana" -> "emma's indiana family").
     const top = suggest(typed, all.filter((t) => !tags.includes(t)))[0];
-    add(top && top.startsWith(typed) ? top : typed);
+    add(top && score(typed, top) <= 2 ? top : typed);
   });
   renderChips();
   menu.hidden = true;
