@@ -15,6 +15,14 @@ People → Add from photo takes one group photo or a screenshot (for example, fr
 
 Face detection runs on the device with [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) 0.10.20 and the BlazeFace short-range model, both Apache 2.0. The files are vendored in `vendor/mediapipe/` (about 10 MB, mostly the WASM runtime), load only when you open Add from photo, and are cached for offline use. The photo never leaves the device. BlazeFace is built for close-ups, so `js/detect.js` also runs it over overlapping tiles to find small faces in group shots. The tiling, merging, and crop math live in `js/facebox.js`.
 
+### Face matching
+
+When you already have people, Add from photo also checks each face against their photos and prefills the ones that look like someone you know, marked "Likely" or "Maybe". When two people are close, both show up as choices. If two faces in one photo look like the same person, only the closer one is prefilled and both are flagged. These are only suggestions: nothing is saved until you check the names and tap Save, and you can change or clear any of them.
+
+Matching runs on the device too. Each face is turned into a 128-number fingerprint by dlib's face recognition model (public domain), run with [face-api](https://github.com/vladmandic/face-api) 1.7.15 and TensorFlow.js (MIT and Apache 2.0). The files are vendored in `vendor/face-api/` (about 7.5 MB) and load only with Add from photo. Fingerprints are stored with each photo in IndexedDB. Photos added before matching existed, or restored from a backup, get theirs the next time you open Add from photo, which can take a moment with many photos. Backups leave fingerprints out, since they can be rebuilt from the photos.
+
+The cutoffs in `js/match.js` were picked on public-domain portraits of the same people taken years apart. In modern official portraits (12 people), 94% of same-person pairs scored above the "Maybe" cutoff and no pair of different people did. Grainy 1920s scans are harder: 77% and 0.2%.
+
 ## How cards get picked
 
 Each person has two cards: face→name and name→face. Every card gets a weight, and the next card is drawn at random in proportion to that weight:
@@ -45,7 +53,7 @@ No build step and no dependencies.
 
 ```
 python3 -m http.server 8080   # then open http://localhost:8080
-node --test test/*.test.js    # unit tests for the scheduler, stats, fuzzy matching, and face crops
+node --test test/*.test.js    # unit tests for the scheduler, stats, fuzzy matching, face crops, and face matching
 python3 tools/make_icons.py   # regenerate icons
 ```
 

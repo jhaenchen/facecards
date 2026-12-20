@@ -88,6 +88,7 @@ export const store = {
     const [people, photos, attempts, tags, meta] = await Promise.all(
       ['people', 'photos', 'attempts', 'tags', 'meta'].map((n) => this.list(n)),
     );
+    // Face embeddings (photo.face) are left out: they're rebuilt from the photos after a restore.
     const encoded = await Promise.all(
       photos.map(async (p) => ({ id: p.id, personId: p.personId, type: p.blob.type, data: await blobToBase64(p.blob) })),
     );

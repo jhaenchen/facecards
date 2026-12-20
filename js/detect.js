@@ -35,9 +35,10 @@ export function preloadDetector() {
   loadDetector().catch(() => {});
 }
 
-// Finds faces in a canvas. Returns boxes {x, y, w, h, score} in canvas pixels,
-// ordered left to right. Runs on the whole image and then on three levels of
-// overlapping tiles, so both close-ups and small faces in group shots are found.
+// Finds faces in a canvas. Returns boxes {x, y, w, h, score, keypoints} in canvas
+// pixels, ordered left to right; keypoints holds the eyes and mouth. Runs on the
+// whole image and then on three levels of overlapping tiles, so both close-ups
+// and small faces in group shots are found.
 export async function detectFaces(canvas) {
   const detector = await loadDetector();
   const W = canvas.width;
@@ -60,16 +61,27 @@ export async function detectFaces(canvas) {
   return leftToRight(dedupe(found));
 }
 
+// The biggest face in a canvas, or null. Used on stored photos, where the
+// person the photo belongs to is almost always the largest face in it.
+export async function largestFace(canvas) {
+  const boxes = await detectFaces(canvas);
+  return boxes.reduce((best, b) => (!best || b.w * b.h > best.w * best.h ? b : best), null);
+}
+
 // Detect in `source` and map boxes back to the full image: source pixel * scale + tile origin.
 function run(detector, source, origin, scale) {
   return detector.detect(source).detections.map((d) => {
     const b = d.boundingBox;
+    // Keypoints come back as fractions of the source: right eye, left eye, nose, mouth, then ears.
+    const kp = d.keypoints || [];
+    const point = (i) => ({ x: origin.x + kp[i].x * source.width * scale, y: origin.y + kp[i].y * source.height * scale });
     return {
       x: origin.x + b.originX * scale,
       y: origin.y + b.originY * scale,
       w: b.width * scale,
       h: b.height * scale,
       score: d.categories && d.categories[0] ? d.categories[0].score : 0,
+      keypoints: kp.length >= 4 ? { rightEye: point(0), leftEye: point(1), mouth: point(3) } : null,
     };
   });
 }

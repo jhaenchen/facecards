@@ -1,7 +1,7 @@
 // Offline support. Serves the cached app shell immediately and refreshes it in
 // the background, so a deploy shows up on the next launch. Bump VERSION to
 // force-drop old caches. Photos are never cached here; they live in IndexedDB.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `facecards-${VERSION}`;
 const SHELL = [
   './',
@@ -15,6 +15,8 @@ const SHELL = [
   'js/data.js',
   'js/facebox.js',
   'js/detect.js',
+  'js/embed.js',
+  'js/match.js',
   'js/fuzzy.js',
   'js/images.js',
   'js/scheduler.js',
@@ -28,14 +30,18 @@ const SHELL = [
   'js/views/stats.js',
   'js/views/settings.js',
 ];
-// The face detector for "Add from photo" (about 10 MB). Precached so it works
-// offline, but a failure here doesn't block install: the fetch handler below
-// caches it the first time the feature is opened anyway.
+// The face detector and face recognition model for "Add from photo" (about
+// 18 MB together). Precached so they work offline, but a failure here doesn't
+// block install: the fetch handler below caches them the first time the
+// feature is opened anyway.
 const VENDOR = [
   'vendor/mediapipe/vision_bundle.mjs',
   'vendor/mediapipe/vision_wasm_internal.js',
   'vendor/mediapipe/vision_wasm_internal.wasm',
   'vendor/mediapipe/blaze_face_short_range.tflite',
+  'vendor/face-api/face-api.esm.js',
+  'vendor/face-api/face_recognition_model-weights_manifest.json',
+  'vendor/face-api/face_recognition_model.bin',
 ];
 
 self.addEventListener('install', (e) => {

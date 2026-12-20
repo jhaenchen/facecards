@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tileGrid, touchesInnerEdge, overlapRatio, dedupe, leftToRight, cropBox } from '../js/facebox.js';
+import { tileGrid, touchesInnerEdge, overlapRatio, dedupe, leftToRight, cropBox, faceChip } from '../js/facebox.js';
 
 test('crop is a padded square centered a bit below the face', () => {
   const c = cropBox({ x: 450, y: 450, w: 100, h: 100 }, 2000, 2000);
@@ -110,4 +110,33 @@ test('faces are ordered left to right by their centers', () => {
     { x: 120, y: 10, w: 200, h: 200, id: 'b' },
   ]);
   assert.deepEqual(ordered.map((b) => b.id), ['a', 'b', 'c']);
+});
+
+test('face chip for level eyes is untilted and centered just below the eyes-and-mouth centroid', () => {
+  const chip = faceChip({ x: 0, y: 0, w: 100, h: 100, keypoints: { rightEye: { x: 30, y: 40 }, leftEye: { x: 70, y: 40 }, mouth: { x: 50, y: 85 } } });
+  const eyeToMouth = Math.hypot(20, 45);
+  assert.equal(chip.angle, 0);
+  assert.ok(Math.abs(chip.side - eyeToMouth / 0.45) < 1e-9);
+  assert.equal(chip.cx, 50);
+  assert.ok(Math.abs(chip.cy - (55 + 0.07 * chip.side)) < 1e-9);
+});
+
+test('face chip follows a tilted head and pushes the center along the tilt', () => {
+  // Eyes on a 45 degree line: the face is rotated clockwise in the image.
+  const chip = faceChip({ x: 0, y: 0, w: 100, h: 100, keypoints: { rightEye: { x: 40, y: 40 }, leftEye: { x: 60, y: 60 }, mouth: { x: 30, y: 70 } } });
+  assert.ok(Math.abs(chip.angle - Math.PI / 4) < 1e-9);
+  assert.ok(chip.cx < (40 + 60 + 30) / 3, 'center moves left, toward the chin');
+  assert.ok(chip.cy > (40 + 60 + 70) / 3, 'and down');
+});
+
+test('face chip does not care which eye the detector called left', () => {
+  const a = faceChip({ x: 0, y: 0, w: 100, h: 100, keypoints: { rightEye: { x: 30, y: 40 }, leftEye: { x: 70, y: 42 }, mouth: { x: 50, y: 85 } } });
+  const b = faceChip({ x: 0, y: 0, w: 100, h: 100, keypoints: { rightEye: { x: 70, y: 42 }, leftEye: { x: 30, y: 40 }, mouth: { x: 50, y: 85 } } });
+  assert.deepEqual(a, b);
+});
+
+test('face chip without keypoints falls back to the box', () => {
+  const chip = faceChip({ x: 10, y: 20, w: 100, h: 80 });
+  assert.deepEqual([chip.cx, chip.cy, chip.angle], [60, 60, 0]);
+  assert.ok(Math.abs(chip.side - 110) < 1e-9);
 });

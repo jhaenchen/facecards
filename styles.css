@@ -202,6 +202,10 @@ fieldset legend { font-weight: 600; padding: 0 4px; }
 .face-fields .chips { width: 100%; }
 .face-fields .chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .face-fields .link { padding: 4px 0; font-size: 0.9rem; }
+.face-card.suggested { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.match-hint { display: flex; flex-direction: column; gap: 6px; width: 100%; font-size: 0.85rem; color: var(--muted); }
+.match-hint[hidden] { display: none; }
+.match-likely { color: var(--accent); font-weight: 600; }
 
 /* stars */
 .stars { display: inline-flex; align-items: center; gap: 2px; }

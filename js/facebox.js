@@ -80,3 +80,25 @@ export function cropBox(face, imgW, imgH) {
 function clamp(v, lo, hi) {
   return Math.min(Math.max(v, lo), hi);
 }
+
+// The square the face recognizer looks at, from the eye and mouth keypoints:
+// rotated so the eyes are level and scaled so faces of any size fill it the
+// same way. Proportions follow dlib's alignment, which the model was trained on.
+// Returns {cx, cy, side, angle}: the square's center, edge length, and tilt in
+// radians, all in image pixels. Without keypoints, falls back to the box.
+const CHIP_EYE_MOUTH = 0.45; // eye-to-mouth distance as a share of the square
+const CHIP_CENTER_Y = 0.43; // where the eyes-and-mouth centroid sits, from the top
+
+export function faceChip(face) {
+  const k = face.keypoints;
+  if (!k) return { cx: face.x + face.w / 2, cy: face.y + face.h / 2, side: Math.max(face.w, face.h) * 1.1, angle: 0 };
+  const [left, right] = k.leftEye.x <= k.rightEye.x ? [k.leftEye, k.rightEye] : [k.rightEye, k.leftEye];
+  const angle = Math.atan2(right.y - left.y, right.x - left.x);
+  const dist = (p) => Math.hypot(k.mouth.x - p.x, k.mouth.y - p.y);
+  const side = (dist(left) + dist(right)) / 2 / CHIP_EYE_MOUTH;
+  const mx = (left.x + right.x + k.mouth.x) / 3;
+  const my = (left.y + right.y + k.mouth.y) / 3;
+  // The centroid sits above the square's center; push the center "down" along the tilted face.
+  const down = (0.5 - CHIP_CENTER_Y) * side;
+  return { cx: mx - Math.sin(angle) * down, cy: my + Math.cos(angle) * down, side, angle };
+}
