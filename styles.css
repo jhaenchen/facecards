@@ -126,6 +126,7 @@ body[data-route='play'] { padding-bottom: var(--safe-b); }
 
 /* people grid */
 .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .toolbar .btn { flex: none; min-height: 46px; padding: 0 14px; }
 input[type='text'], input[type='search'], input[type='date'], textarea, select {
   width: 100%; min-height: 46px; padding: 10px 12px;

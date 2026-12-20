@@ -45,6 +45,12 @@ export async function render(el) {
       : null,
     h(
       'section',
+      { class: 'add-row' },
+      h('a', { class: 'btn primary', href: '#/people/photo' }, 'Add from photo'),
+      h('a', { class: 'btn', href: '#/people/new' }, '+ Add person'),
+    ),
+    h(
+      'section',
       { class: 'modes' },
       mode('face', 'Face → Name', 'See a face, recall the name. Flip and grade yourself.'),
       mode('name', 'Name → Face', 'See a name, picture the face. Tracks your history per person.'),
